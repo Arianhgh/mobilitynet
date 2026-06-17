@@ -1,0 +1,63 @@
+================================================================================
+URBAN MOBILITY ANALYSIS - SUMMARY REPORT
+================================================================================
+
+Dataset: yjmob100k-d1.csv
+Generated: 2025-10-28 06:54:59
+
+NETWORK CONSTRUCTION (RQ1)
+--------------------------------------------------------------------------------
+Total networks created: 7
+
+Full:
+  Nodes: 27,036
+  Edges: 5,518,381
+  Total flow: 81,317,643
+
+Weekday:
+  Nodes: 26,082
+  Edges: 4,597,410
+  Total flow: 60,631,250
+
+Weekend:
+  Nodes: 25,030
+  Edges: 1,943,021
+  Total flow: 18,192,652
+
+Morning:
+  Nodes: 24,512
+  Edges: 2,253,092
+  Total flow: 14,961,806
+
+Midday:
+  Nodes: 25,446
+  Edges: 2,834,206
+  Total flow: 26,330,658
+
+Evening:
+  Nodes: 23,190
+  Edges: 2,330,161
+  Total flow: 17,184,049
+
+Night:
+  Nodes: 22,428
+  Edges: 1,383,706
+  Total flow: 14,376,890
+
+COMMUNITY DETECTION (RQ2)
+--------------------------------------------------------------------------------
+Networks analyzed: 7
+
+Full: 62 communities
+Weekday: 52 communities
+Weekend: 62 communities
+Morning: 65 communities
+Midday: 50 communities
+Evening: 29 communities
+Night: 55 communities
+
+TEMPORAL DYNAMICS (RQ4)
+--------------------------------------------------------------------------------
+================================================================================
+END OF REPORT
+================================================================================
