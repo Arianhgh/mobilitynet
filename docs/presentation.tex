@@ -1,0 +1,468 @@
+%%
+%% Urban Mobility Networks - Project Presentation
+%% EECS4414 Information Networks
+%%
+\documentclass[aspectratio=169,xcolor={dvipsnames}]{beamer}
+
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+\usepackage{multicol}
+\usepackage{fontawesome5}
+% Customize colors
+\definecolor{YorkRed}{RGB}{227,24,55}
+\setbeamercolor{structure}{fg=YorkRed}
+\setbeamercolor{frametitle}{bg=YorkRed,fg=white}
+
+% Remove navigation symbols
+\setbeamertemplate{navigation symbols}{}
+
+% Footer with slide numbers
+\setbeamertemplate{footline}[frame number]
+
+\title[Urban Mobility Networks]{Analysis and Prediction of Urban Mobility Networks}
+\subtitle{Community Detection and Machine Learning Approaches}
+\author{Arian Haghparast \and Arahan Kadakia \and Abed Matinpour}
+\institute{York University \\ EECS4414 Information Networks}
+\date{November 2025}
+
+\begin{document}
+
+% Title Slide (Improved)
+\begin{frame}[plain]
+    \centering
+
+    % Add some vertical space
+    \vspace*{0.5cm}
+
+    % Decorative line in YorkRed
+    {\color{YorkRed}\rule{\linewidth}{1.2pt}}
+
+    \vspace{0.4cm}
+
+    % Title
+    {\usebeamerfont{title}\color{YorkRed}\bfseries\LARGE Analysis and Prediction of Urban Mobility Networks}
+
+    \vspace{0.25cm}
+
+    % Subtitle
+    {\usebeamerfont{subtitle}\large Community Detection and Machine Learning Approaches}
+
+    \vspace{0.5cm}
+
+    % Authors
+    {\usebeamerfont{author}\normalsize Arian Haghparast \quad • \quad Arahan Kadakia \quad • \quad Abed Matinpour}
+
+    \vspace{0.3cm}
+
+    % Institution
+    {\usebeamerfont{institute}\small York University \\ EECS4414 — Information Networks}
+
+    \vspace{0.4cm}
+
+    % Date
+    {\usebeamerfont{date}\small November 2025}
+
+    \vspace{0.5cm}
+
+    {\color{YorkRed}\rule{0.75\linewidth}{0.8pt}}
+\end{frame}
+
+
+\begin{frame}{Motivation}
+\begin{columns}[c] % center vertically
+% ---------- LEFT COLUMN ----------
+\begin{column}{0.52\textwidth}
+\textbf{Why Study Urban Mobility?}
+\begin{itemize}
+    \item Human movement shapes how cities work
+    \item Understanding mobility patterns helps to:
+    \begin{itemize}
+        \item Plan better urban infrastructure
+        \item Design efficient transportation
+        \item Allocate resources effectively
+    \end{itemize}
+\end{itemize}
+
+\vspace{0.5cm}
+
+\textbf{Key Questions}
+\begin{itemize}
+    \item How is the city organized in practice?
+    \item How do mobility patterns evolve over time?
+    \item Can we \textbf{forecast} mobility flows?
+\end{itemize}
+\end{column}
+
+% ---------- RIGHT COLUMN ----------
+\begin{column}{0.48\textwidth}
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{../results/communities_full.png}
+\end{figure}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 3: Dataset & Approach
+\begin{frame}{Dataset \& Research Questions}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\textbf{YJMob100K Dataset}
+\begin{itemize}
+    \item \textbf{100,000} individuals
+    \item \textbf{75 days} of GPS trajectories
+    \item \textbf{200×200} grid (500m cells)
+    \item 30-minute intervals (48/day)
+    \item \textbf{85-dimensional} POI vectors
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Scale:} $\sim$288M location records $\rightarrow$ 81M trips
+\end{column}
+
+\begin{column}{0.45\textwidth}
+\textbf{Research Questions}
+\begin{enumerate}
+    \item[\textbf{RQ1}] \textbf{Network Structure}: How does mobility organize?
+    \item[\textbf{RQ2}] \textbf{Communities}: What functional zones emerge?
+    \item[\textbf{RQ3}] \textbf{Prediction}: Can we forecast flows?
+    \item[\textbf{RQ4}] \textbf{Temporal Dynamics}: How do patterns vary over time?
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 4: Methodology Pipeline
+\begin{frame}{Methodology Pipeline}
+\begin{center}
+\begin{tikzpicture}[
+    node distance=1cm,
+    box/.style={rectangle, draw, text width=3cm, text centered, rounded corners, minimum height=1cm},
+    arrow/.style={->, >=stealth, thick}
+]
+
+    \node[box, fill=blue!20] (data) {GPS Trajectories\\288M records};
+    \node[box, fill=green!20, right=of data] (network) {Network Construction};
+    \node[box, fill=yellow!30, right=of network] (community) {Community Detection};
+    \node[box, fill=red!20, below=of network] (features) {Feature Engineering};
+    \node[box, fill=red!20, right=of features] (ml) {Machine Learning\\XGBoost \& LSTM};
+
+    \draw[arrow] (data) -- (network);
+    \draw[arrow] (network) -- (community);
+    \draw[arrow] (community) -- (features);
+    \draw[arrow] (network) -- (features);
+    \draw[arrow] (features) -- (ml);
+\end{tikzpicture}
+
+\end{center}
+
+\vspace{0.3cm}
+\begin{itemize}
+    \item \textbf{Network:} Directed, weighted graph $G=(V,E,W)$
+    \item \textbf{Communities:} Louvain modularity optimization ($Q > 0.4$)
+    \item \textbf{Temporal:} 7 networks (full, weekday/weekend, 4 time-of-day)
+    \item \textbf{ML Models:} Baseline, XGBoost, LSTM
+\end{itemize}
+\end{frame}
+
+% Slide 5: Network Structure Results
+\begin{frame}{Network Structure: Temporal Variations}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Period} & \textbf{Edges} & \textbf{Flow} & \textbf{Density} \\
+\midrule
+Full & 5.5M & 81.3M & 0.0075 \\
+\textbf{Weekday} & \textbf{4.6M} & \textbf{60.6M} & 0.0068 \\
+Weekend & 1.9M & 18.2M & 0.0031 \\
+\midrule
+Morning & 2.3M & 15.0M & 0.0038 \\
+Midday & 2.8M & 26.3M & 0.0044 \\
+Evening & 2.3M & 17.2M & 0.0043 \\
+Night & 1.4M & 14.4M & 0.0028 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\small
+\begin{itemize}
+    \item Weekdays: \textbf{3.3×} higher flow than weekends
+    \item Midday peak: work + discretionary travel
+    \item All networks: \textbf{\textgreater 99\% connected}
+
+\end{itemize}
+\end{column}
+
+\begin{column}{0.5\textwidth}
+\begin{figure}
+\includegraphics[width=\textwidth]{../results/communities_weekday.png}
+\end{figure}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 6: Community Detection - Temporal Patterns
+\begin{frame}{Community Detection: Temporal Patterns}
+\centering
+
+% --- Three images side by side ---
+\includegraphics[width=0.32\textwidth]{../results/communities_morning.png}
+\includegraphics[width=0.32\textwidth]{../results/communities_midday.png}
+\includegraphics[width=0.32\textwidth]{../results/communities_evening.png}
+
+\vspace{0.4em}
+
+\begin{center}
+\begin{tabular}{ccc}
+\hspace{0cm}\textbf{Morning (65 communities)} &
+\hspace{0cm}\textbf{Midday (50 communities)} &
+\hspace{0cm}\textbf{Evening (29 communities)}
+\end{tabular}
+\end{center}
+
+
+\end{frame}
+
+\begin{frame}{Community Detection: Urban Functional Zones}
+
+\begin{columns}[t]
+
+\begin{column}{0.3\textwidth}
+\textbf{Evening Consolidation} \faMoon
+\begin{itemize}
+    \item Fewer, larger communities (29)
+    \item Residential + entertainment clusters
+    \item People concentrate in familiar areas
+\end{itemize}
+\end{column}
+
+\begin{column}{0.3\textwidth}
+\textbf{Morning Dispersion} \faSun
+\begin{itemize}
+    \item Many small zones (65)
+    \item Dispersed commuting patterns
+    \item Distributed origins
+\end{itemize}
+\end{column}
+
+\begin{column}{0.3\textwidth}
+\textbf{Midday Activity} \faClock
+\begin{itemize}
+    \item Intermediate structure (50)
+    \item Work + discretionary travel
+    \item Balanced flow patterns
+\end{itemize}
+\end{column}
+
+\end{columns}
+\end{frame}
+
+
+% Slide 8: Temporal Stability
+\begin{frame}{Temporal Stability: Community Evolution}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\centering
+{\small \textbf{Normalized Mutual Information (NMI)}}
+
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \textbf{Morn.} & \textbf{Mid.} & \textbf{Eve.} & \textbf{Night} \\
+\midrule
+Morning & 1.00 & 0.82 & \textbf{0.85} & 0.77 \\
+Midday & 0.82 & 1.00 & 0.83 & 0.79 \\
+Evening & \textbf{0.85} & 0.83 & 1.00 & 0.80 \\
+Night & 0.77 & 0.79 & 0.80 & 1.00 \\
+\bottomrule
+\end{tabular}
+
+\begin{itemize}
+    \item \textbf{NMI Scale:}\\0 = completely different\\1 = identical communities
+    \item \textbf{Morning ↔ Evening: 0.85}\\High similarity (commute patterns)
+    \item \textbf{Night: 0.77–0.80}\\Distinct late-hour behavior
+\end{itemize}
+\end{column}
+
+\begin{column}{0.5\textwidth}
+\begin{figure}
+\centering
+\includegraphics[width=\textwidth]{../results/communities_night.png}
+\end{figure}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 9: POI Integration
+\begin{frame}{POI Integration: Land Use Shapes Mobility}
+\begin{columns}[c]
+\begin{column}{0.5\textwidth}
+\begin{figure}
+\includegraphics[width=\textwidth]{../results/poi_vs_centrality.png}
+\end{figure}
+\end{column}
+
+\begin{column}{0.5\textwidth}
+\textbf{POI Coverage:}
+\begin{itemize}
+    \item 20,146 grid cells with POIs
+    \item 73.7\% of network nodes
+    \item Avg: 18.3 POIs/node, 8.2 types/node
+    \item Max: 2,479 POIs (commercial hub)
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Key Finding:}
+\begin{itemize}
+    \item \textbf{Strong correlation:} POI density ↔ node degree ($r = 0.59$)
+    \item POI-rich locations = \textbf{mobility attractors}
+    \item Log-log linearity suggests \textbf{scale-free} properties
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% Slide 10: Machine Learning Approach
+\begin{frame}{Machine Learning: Flow Prediction}
+\textbf{Problem:} Predict daily flow volume for origin-destination (OD) pairs
+
+\vspace{0.3cm}
+\begin{columns}[T]
+\begin{column}{0.33\textwidth}
+\textbf{Baseline Model}
+\begin{itemize}
+    \item Day-of-week averaging
+    \item Historical mean per (OD, day-of-week)
+    \item Simple, interpretable
+\end{itemize}
+\end{column}
+
+\begin{column}{0.33\textwidth}
+\textbf{XGBoost Model}
+\begin{itemize}
+    \item Gradient boosting (500 trees)
+    \item input features:
+    \begin{itemize}
+        \item Temporal (lags, stats)
+        \item Network (degrees, community)
+        \item Spatial (distances)
+        \item POI (85-dim vectors)
+    \end{itemize}
+\end{itemize}
+\end{column}
+
+\begin{column}{0.33\textwidth}
+\textbf{LSTM Model}
+\begin{itemize}
+    \item Dual-branch architecture
+    \item Bidirectional LSTM (7-day sequences)
+    \item Static features (POI, community)
+    \item Captures \textbf{temporal patterns}
+\end{itemize}
+\end{column}
+\end{columns}
+
+\vspace{0.6cm}
+\textbf{Data Split:} Train (days 0-59), Validation (60-69), Test (70-74)
+
+\textbf{Focus:} Top-1000 busiest OD pairs for computational efficiency
+\end{frame}
+
+\begin{frame}{Machine Learning Results}
+\begin{columns}[c]
+
+% -------------------------------------------------
+\begin{column}{0.45\textwidth}
+
+\begin{table}
+\centering
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{MAPE} \\
+\midrule
+Baseline & 6.93 & 10.74 & 22.51\% \\
+XGBoost & \textbf{6.38} & \textbf{9.75} & \textbf{23.16\%} \\
+LSTM & 6.82 & 12.30 & 22.23\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.6em}
+\small
+\begin{itemize}
+    \item XGBoost achieves the lowest MAE and RMSE.
+    \item LSTM performs similarly in MAE but worse in RMSE.
+    \item Baseline underperforms across all metrics.
+\end{itemize}
+
+\end{column}
+
+% -------------------------------------------------
+\begin{column}{0.55\textwidth}
+
+\begin{figure}
+\includegraphics[width=\textwidth]{results 2/xgboost_feature_importance.png}
+\end{figure}
+
+\end{column}
+
+% -------------------------------------------------
+\end{columns}
+\end{frame}
+
+
+\begin{frame}{Conclusions \& Future Work}
+\begin{columns}[T]
+
+% ---------- Left ----------
+\begin{column}{0.52\textwidth}
+\textbf{Contributions}
+\begin{itemize}
+    \item Large-scale mobility network analysis
+    \item Temporal variation across day/week
+    \item POI integration → functional structure
+    \item Predictive models show feasibility
+\end{itemize}
+
+\vspace{0.25cm}
+\textbf{Applications}
+\begin{itemize}
+    \item Urban planning \& zoning
+    \item Transport infrastructure
+    \item Emergency response
+    \item Resource allocation
+\end{itemize}
+\end{column}
+
+% ---------- Right ----------
+\begin{column}{0.48\textwidth}
+\textbf{Future Directions}
+\begin{itemize}
+    \item Disruption analysis (15-day emergency)
+    \item Longitudinal stability (rolling weeks)
+    \item GNNs for spatial learning
+    \item Multi-city generalization
+\end{itemize}
+
+\vspace{0.45cm}
+\begin{center}
+\Large \textcolor{YorkRed}{Questions?}
+\end{center}
+\end{column}
+
+\end{columns}
+
+
+\end{frame}
+
+\end{document}
+

@@ -1,0 +1,165 @@
+%%
+%% This is file `mobility-resilience-report.tex',
+%% Project Progress Report for EECS4414 Information Networks
+%%
+\documentclass[sigconf]{acmart}
+
+\AtBeginDocument{%
+  \providecommand\BibTeX{{%
+    Bib\TeX}}}
+
+%% Rights management information.
+\setcopyright{none}
+\copyrightyear{2025}
+\acmYear{2025}
+
+%%
+%% These commands are for a PROCEEDINGS abstract or paper.
+\acmConference[EECS4414]{EECS4414 Information Networks - Project Progress Report}{November 2025}{York University}
+
+%%
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+
+%%
+%% The "title" command has an optional parameter,
+%% allowing the author to define a "short title" to be used in page headers.
+\title{Analysis and Prediction of Urban Mobility Networks: Community Detection and Machine Learning Approaches}
+
+%%
+%% The "author" command and its associated commands are used to define
+%% the authors and their affiliations.
+\author{Arian Haghparast}
+\email{arianhgh@my.yorku.ca}
+\affiliation{%
+  \institution{York University}
+  \city{Toronto}
+  \state{Ontario}
+  \country{Canada}
+}
+
+\author{Arahan Kadakia}
+\email{arahan03@my.yorku.ca}
+\affiliation{%
+  \institution{York University}
+  \city{Toronto}
+  \state{Ontario}
+  \country{Canada}
+}
+
+\author{Abed Martinpour}
+\email{abedma@my.yorku.ca}
+\affiliation{%
+  \institution{York University}
+  \city{Toronto}
+  \state{Ontario}
+  \country{Canada}
+}
+
+
+%%
+%% The abstract is a short summary of the work to be presented in the
+%% article.
+\begin{abstract}
+Urban mobility patterns reveal the functional organization and dynamics of modern cities. This project proposes a comprehensive analysis of metropolitan mobility networks using the YJMob100K dataset containing GPS trajectories of 100,000 individuals over 75 days. We will construct weighted mobility networks and apply community detection algorithms to identify functional urban zones characterized by Points-of-Interest data. Machine learning models including XGBoost and LSTM will be developed to predict mobility flows, with feature engineering leveraging temporal patterns, network structure, and land use characteristics. We will analyze temporal dynamics through weekday/weekend comparisons and weekly stability measurements. Additionally, we will examine how network structure and mobility patterns differ during an emergency period present in the dataset. This multi-faceted approach combines network science, machine learning, and urban analytics to provide insights into city organization, mobility predictability, and temporal variations in urban systems.
+\end{abstract}
+
+
+\ccsdesc[500]{Computing methodologies~Machine learning}
+\ccsdesc[500]{Computer systems organization~Networks}
+\ccsdesc[300]{Information systems~Data mining}
+
+%%
+%% Keywords.
+\keywords{urban mobility, network analysis, community detection, time series prediction, machine learning}
+
+%%
+%% This command processes the author and affiliation and title
+%% information and builds the first part of the formatted document.
+\maketitle
+
+\section{Introduction}
+
+\subsection{Motivation}
+Urban mobility systems form complex networks that shape economic productivity, social connectivity, and quality of life in modern cities~\cite{Barbosa2018}. Understanding the structure of these networks and predicting mobility patterns enables better urban planning, transportation management, and resource allocation. Human mobility exhibits characteristic patterns including scaling properties~\cite{Song2010} and the dichotomy between routine returners and explorers~\cite{Pappalardo2015}, yet the interplay between individual behavior and aggregate urban structure remains an active area of research.
+
+With the emergence of large-scale GPS trajectory datasets, we can now analyze mobility at unprecedented scales, revealing both the organizational principles of cities~\cite{Schlapfer2014, Grauwin2017} and the predictability of human movement. This project leverages the YJMob100K dataset~\cite{Yabe2024}, containing longitudinal mobility data from 100,000 individuals over 75 days in a Japanese metropolitan area. The dataset is already discretized into 500-meter grid cells at 30-minute intervals, making it ideal for network analysis and machine learning applications. Additionally, 85-dimensional Points-of-Interest (POI) vectors for each grid cell enable rich characterization of urban functions. The dataset uniquely includes both normal periods and a 15-day emergency period, allowing investigation of temporal dynamics under different conditions.
+
+\subsection{Related Work}
+Community detection algorithms have been successfully applied to mobility networks to reveal functional urban organization~\cite{Zhong2017, Chen2021}. The Louvain modularity algorithm~\cite{Blondel2008} has proven particularly effective for large-scale networks. Recent work has compared various community detection approaches in transport networks, demonstrating that POI data can validate and enrich community interpretation~\cite{8367808}. Multilayer network approaches~\cite{Zhang2021} offer alternative perspectives on urban structure through integration of different mobility data sources. Intertemporal community detection~\cite{he2020intertemporalcommunitydetectionhuman} addresses the stability and evolution of communities over time, a key aspect of our analysis.
+
+Machine learning approaches to mobility prediction have evolved significantly. Gradient boosting methods, particularly XGBoost, have demonstrated strong performance in transportation forecasting~\cite{Zhu2022}, effectively capturing complex relationships between temporal, spatial, and contextual features. Deep learning models with spatial-temporal contextualization have advanced origin-destination demand prediction~\cite{liu2019contextualizedspatialtemporalnetworktaxi}, showing the value of incorporating rich contextual information. Hybrid XGBoost-LSTM architectures can capture both feature-driven patterns and sequential dynamics~\cite{Gutmann2021}. However, comparative studies on large-scale trajectory data with rich auxiliary features (network structure, POI) remain limited.
+
+Temporal dynamics in mobility networks reveal urban rhythms and adaptability. Studies have examined topological variations throughout business days~\cite{Chen2021}, revealing how cities reconfigure their interaction patterns across different time periods. The scaling properties of human interactions with city size~\cite{Schlapfer2014} provide theoretical foundations for understanding urban mobility organization. Recent research has also explored comparative approaches to urban systems using mobility data from multiple cities~\cite{Grauwin2017}, establishing methodological frameworks for cross-city analysis.
+
+\subsection{Problem Definition}
+This project addresses four interconnected research questions:
+
+\textbf{RQ1: Network Structure.} How does urban mobility organize into a network, and what functional communities emerge from movement patterns?
+
+\textbf{RQ2: Community Characteristics.} Can we characterize detected communities using POI data, and do they correspond to expected urban functions? How stable are these communities over time?
+
+\textbf{RQ3: Flow Prediction.} How accurately can machine learning models predict mobility flows, and which features (temporal, network-based, or land-use) contribute most to prediction accuracy?
+
+\textbf{RQ4: Temporal Dynamics.} How do mobility patterns vary across time windows (weekday/weekend, time-of-day), and how does network structure differ during disrupted versus normal periods?
+
+\section{Methodology}
+
+\subsection{Data and Network Construction}
+We will use the YJMob100K dataset~\cite{Yabe2024} containing trajectories of 100,000 individuals across a 200×200 grid at 30-minute intervals. Dataset 1 (80,000 individuals, 75 days) provides comprehensive normal-period data, while Dataset 2 (20,000 individuals) includes 60 normal days and 15 emergency days.
+
+We will construct directed, weighted mobility networks where nodes represent grid cells and edges represent trips between cells, with weights encoding trip frequencies. Following established practices in mobility network analysis~\cite{Santi2014}, we will compute basic network metrics (degree distribution, density, clustering coefficient) to characterize overall structure and compare with known scaling properties of urban systems~\cite{Schlapfer2014}.
+
+Multiple temporal networks will be built: (1) full-period aggregate networks, (2) weekday and weekend networks, (3) time-of-day networks (morning, midday, evening, night) to capture diurnal reconfigurations~\cite{Chen2021}, and (4) weekly rolling networks for longitudinal analysis.
+
+\subsection{Community Detection and Characterization}
+The Louvain modularity algorithm~\cite{Blondel2008} will identify communities in the mobility network. We will analyze community properties including size distribution, geographic contiguity, and modularity scores. Each community will be characterized by aggregating the 85-dimensional POI feature vectors of its constituent cells, following approaches that integrate location-based features for functional interpretation~\cite{8367808, Zhang2021}.
+
+Temporal stability will be measured by computing Normalized Mutual Information (NMI) between community partitions~\cite{he2020intertemporalcommunitydetectionhuman} across different weeks and between weekday/weekend periods. This establishes baseline variability in community structure during normal operations and enables detection of significant reorganization.
+
+\subsection{Machine Learning for Flow Prediction}
+We will develop models to predict daily mobility flows between grid cells, drawing on recent advances in transportation forecasting:
+
+\textbf{Baseline Model:} Historical averaging based on day-of-week provides an interpretable benchmark capturing weekly periodicity observed in human mobility~\cite{Song2010}.
+
+\textbf{XGBoost Model:} Gradient boosting regression~\cite{Zhu2022} with engineered features: (1) temporal features (lagged flows at 1, 2, and 7 days; day-of-week; week number), (2) network features (node degrees, community membership of origin and destination), and (3) POI features (85-dimensional vectors for origin and destination cells). XGBoost's feature importance rankings reveal prediction drivers and support model interpretability.
+
+\textbf{LSTM Model (Optional):} Simple recurrent architecture processing 7-day flow sequences with static features (POI, community). Hybrid architectures combining XGBoost and LSTM have shown promise in transportation applications~\cite{Gutmann2021}, though we will start with separate models to assess individual contributions before exploring integration.
+
+Models will be trained on days 1-60, validated on days 61-70, and tested on days 71-75 using Dataset 1. We focus on the top 500 busiest edges to balance coverage with computational efficiency. Evaluation metrics include MAE, RMSE, and MAPE.
+
+\subsection{Temporal Dynamics Analysis}
+We will investigate temporal variations through multiple lenses:
+
+\textbf{Intra-Week Patterns:} Compare weekday versus weekend networks in structure, flow volumes, and community organization, examining whether the city exhibits distinct weekend configurations~\cite{Chen2021}.
+
+\textbf{Diurnal Patterns:} Build and compare networks for different times of day to understand how the city reconfigures between morning commute, midday, evening, and night periods, following established methodologies for analyzing temporal network topology~\cite{Chen2021}.
+
+\textbf{Longitudinal Stability:} Track community structure and key network metrics across the 75-day period using intertemporal analysis techniques~\cite{he2020intertemporalcommunitydetectionhuman} to assess stability and detect gradual evolution.
+
+\textbf{Emergency Period Analysis:} Using Dataset 2, compare normal period (days 1-60) versus emergency period (days 61-75) through: (1) network-level metrics (flow volumes, density, trip distances), (2) community structure changes (NMI comparison), and (3) spatial patterns of impact (per-cell flow changes, correlation with POI features). We will quantify behavioral changes and network reorganization during the disrupted period to understand system adaptability.
+
+\section{Evaluation}
+
+\subsection{Network and Community Evaluation}
+Community detection will be evaluated through modularity scores, spatial contiguity analysis, and POI-based validation following established approaches~\cite{8367808}. We will assess whether communities align with expected urban functions by examining their POI profiles and comparing with findings from similar metropolitan analyses~\cite{Zhang2021, Zhong2017}. Temporal stability metrics (NMI across weeks) will characterize baseline variation using intertemporal community detection methods~\cite{he2020intertemporalcommunitydetectionhuman}.
+
+\subsection{Prediction Model Evaluation}
+Models will be compared using MAE, RMSE, and MAPE on held-out test data, following evaluation protocols from transportation forecasting literature~\cite{Zhu2022, liu2019contextualizedspatialtemporalnetworktaxi}. Statistical significance tests will confirm improvements over baselines. We will analyze: (1) per-edge prediction accuracy to identify spatial patterns in predictability, (2) feature importance rankings from XGBoost to understand key prediction drivers, and (3) prediction error patterns across different time periods. A comparative analysis will determine whether LSTM architectures provide value over gradient boosting for this application, informed by recent hybrid approaches~\cite{Gutmann2021}.
+
+\subsection{Temporal Analysis Evaluation}
+For temporal dynamics, we will: (1) quantify differences in network metrics across time windows using statistical tests, comparing our findings with known diurnal variations~\cite{Chen2021}, (2) measure community reorganization through NMI scores using established intertemporal methods~\cite{he2020intertemporalcommunitydetectionhuman}, (3) characterize emergency impacts through percentage changes and spatial visualizations, and (4) correlate POI features with various outcomes (predictability, community stability, emergency impact) to identify relationships between urban function and network behavior.
+
+\section{AI Use Disclosure}
+ChatGPT was used to assist in the brainstorming, writing, and wording of this proposal. The AI tool helped in structuring ideas, refining language, and ensuring clarity in the presentation of research objectives and methodologies. All technical content, research questions, and methodological decisions were developed by the authors, with AI serving as a writing and editing assistant.
+
+%%
+%% The next two lines define the bibliography style to be used, and
+%% the bibliography file.
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}
+\endinput
+%%
+%% End of file
